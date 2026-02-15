@@ -8,7 +8,7 @@ WIDTH = 70
 
 def banner():
     print("\n" + "=" * WIDTH)
-    print("        YOUTUBE BEHAVIORAL INTELLIGENCE ENGINE v2")
+    print("        YOUTUBE BEHAVIORAL INTELLIGENCE ENGINE v3")
     print("=" * WIDTH + "\n")
 
 
@@ -19,8 +19,12 @@ def section(title):
 
 
 def print_kv_block(data, indent=3):
+    if not data:
+        print(" " * indent + "No data available")
+        return
+
     for k, v in data.items():
-        print(" " * indent + f"{k:<25}: {v}")
+        print(" " * indent + f"{k:<35}: {v}")
 
 
 def print_top_channels(channels, limit=10):
@@ -32,6 +36,89 @@ def print_top_channels(channels, limit=10):
 
     for i, (channel, data) in enumerate(sorted_channels[:limit], start=1):
         print(f"{i:>2}. {channel:<35} {data['total_watches']:>8} watches")
+
+
+def print_video_block(label, data):
+    section(label)
+
+    print("\n>> CORE")
+    print_kv_block(data.get("core"))
+
+    print("\n>> RECENCY")
+    print_kv_block(data.get("recency"))
+
+    print("\n>> TIME PATTERNS")
+    print_kv_block(data.get("time_patterns"))
+
+    print("\n>> CONCENTRATION")
+    print_kv_block(data.get("concentration"))
+
+    print("\n>> ENTROPY")
+    print_kv_block(data.get("entropy"))
+
+    print("\n>> BINGE METRICS")
+    print_kv_block(data.get("binge"))
+
+    print("\n>> TIME SERIES")
+    print_kv_block(data.get("time_series"))
+
+    print("\n>> STREAKS")
+    print_kv_block(data.get("streaks"))
+
+    print("\n>> LOYALTY")
+    print_kv_block(data.get("loyalty"))
+
+    print("\n>> DISCOVERY")
+    print_kv_block(data.get("discovery"))
+
+    print("\n>> SESSION INTENSITY")
+    print_kv_block(data.get("session_intensity"))
+
+    print("\n>> GROWTH")
+    print_kv_block(data.get("growth"))
+
+    print("\n>> TOP CHANNELS")
+    print_top_channels(data.get("channels", {}))
+
+
+def print_music_block(label, data):
+    section(label)
+
+    print("\n>> CORE")
+    print_kv_block(data.get("core"))
+
+    print("\n>> RECENCY")
+    print_kv_block(data.get("recency"))
+
+    print("\n>> TIME PATTERNS")
+    print_kv_block(data.get("time_patterns"))
+
+    print("\n>> GENRE SPREAD")
+    print_kv_block(data.get("genre"))
+
+    print("\n>> CONCENTRATION")
+    print_kv_block(data.get("concentration"))
+
+    print("\n>> TIME SERIES")
+    print_kv_block(data.get("time_series"))
+
+    print("\n>> STREAKS")
+    print_kv_block(data.get("streaks"))
+
+    print("\n>> LOYALTY")
+    print_kv_block(data.get("loyalty"))
+
+    print("\n>> DISCOVERY")
+    print_kv_block(data.get("discovery"))
+
+    print("\n>> SESSION INTENSITY")
+    print_kv_block(data.get("session_intensity"))
+
+    print("\n>> GROWTH")
+    print_kv_block(data.get("growth"))
+
+    print("\n>> TOP ARTISTS")
+    print_top_channels(data.get("channels", {}))
 
 
 def main():
@@ -54,72 +141,30 @@ def main():
     # GLOBAL SUMMARY
     # ==============================
     section("GLOBAL SUMMARY")
-
-    print_kv_block(results["global"])
-
+    print_kv_block(results.get("global"))
     print(f"\nProcessing Time: {elapsed} seconds")
 
     # ==============================
-    # YOUTUBE (NON-MUSIC)
+    # YOUTUBE
     # ==============================
-    section("YOUTUBE — VIDEO BEHAVIOR")
-
-    yt = results["youtube"]
-
-    print("\n>> CORE")
-    print_kv_block(yt["core"])
-
-    print("\n>> RECENCY")
-    print_kv_block(yt["recency"])
-
-    print("\n>> TIME PATTERNS")
-    print_kv_block(yt["time_patterns"])
-
-    print("\n>> CONCENTRATION")
-    print_kv_block(yt["concentration"])
-
-    print("\n>> ENTROPY")
-    print_kv_block(yt["entropy"])
-
-    print("\n>> BINGE METRICS")
-    print_kv_block(yt["binge"])
-
-    print("\n>> TOP CHANNELS")
-    print_top_channels(yt["channels"])
+    print_video_block(
+        "YOUTUBE — VIDEO BEHAVIOR",
+        results.get("youtube", {})
+    )
 
     # ==============================
     # YOUTUBE MUSIC
     # ==============================
-    section("YOUTUBE MUSIC — AUDIO BEHAVIOR")
-
-    music = results["music"]
-
-    print("\n>> CORE")
-    print_kv_block(music["core"])
-
-    print("\n>> RECENCY")
-    print_kv_block(music["recency"])
-
-    print("\n>> TIME PATTERNS")
-    print_kv_block(music["time_patterns"])
-
-    print("\n>> GENRE SPREAD")
-    print_kv_block(music["genre"])
-
-    print("\n>> CONCENTRATION")
-    print_kv_block(music["concentration"])
-
-    print("\n>> TOP ARTISTS")
-    print_top_channels(music["channels"])
+    print_music_block(
+        "YOUTUBE MUSIC — AUDIO BEHAVIOR",
+        results.get("music", {})
+    )
 
     # ==============================
     # BEHAVIORAL PROFILE
     # ==============================
     section("BEHAVIORAL PROFILE SUMMARY")
-
-    profile = results["behavioral_profile"]
-
-    print_kv_block(profile)
+    print_kv_block(results.get("behavioral_profile"))
 
     print("\n" + "=" * WIDTH)
     print("ANALYSIS COMPLETE")

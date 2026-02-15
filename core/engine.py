@@ -254,7 +254,15 @@ def compute_video_metrics(events, sessions):
         "channels": {
             k: {"total_watches": v}
             for k, v in channels.items()
-        }
+        },
+        
+        "time_series": compute_time_series_metrics(events),
+        "streaks": compute_streak_metrics(events),
+        "loyalty": compute_loyalty_metrics(events),
+        "discovery": compute_discovery_metrics(events),
+        "session_intensity": compute_session_intensity(sessions),
+        "growth": compute_growth_metrics(events),
+        
     }
 
 
@@ -390,4 +398,130 @@ def empty_video_block():
         "entropy": {},
         "binge": {},
         "channels": {}
+    }
+
+def compute_time_series_metrics(events):
+
+    if not events:
+        return {}
+
+    daily_counts = Counter(e["timestamp"].date() for e in events)
+
+    values = list(daily_counts.values())
+
+    mean = sum(values) / len(values)
+
+    variance = sum((v - mean) ** 2 for v in values) / len(values)
+    std_dev = math.sqrt(variance)
+
+    return {
+        "active_days": len(daily_counts),
+        "avg_events_per_active_day": round(mean, 2),
+        "volatility_std_dev": round(std_dev, 2),
+        "max_events_in_single_day": max(values),
+        "min_events_in_single_day": min(values),
+    }
+
+def compute_streak_metrics(events):
+
+    if not events:
+        return {}
+
+    days = sorted(set(e["timestamp"].date() for e in events))
+
+    longest_streak = 1
+    current_streak = 1
+
+    for prev, curr in zip(days, days[1:]):
+        if (curr - prev).days == 1:
+            current_streak += 1
+            longest_streak = max(longest_streak, current_streak)
+        else:
+            current_streak = 1
+
+    return {
+        "longest_daily_streak": longest_streak,
+        "total_active_days": len(days),
+    }
+
+def compute_loyalty_metrics(events):
+
+    if not events:
+        return {}
+
+    channels = Counter(e["channel"] for e in events)
+
+    total_channels = len(channels)
+
+    single_watch = sum(1 for v in channels.values() if v == 1)
+    heavy_loyal = sum(1 for v in channels.values() if v >= 10)
+
+    return {
+        "channels_watched_once_percent": round(
+            (single_watch / total_channels) * 100, 2
+        ) if total_channels else 0,
+        "channels_watched_10plus_percent": round(
+            (heavy_loyal / total_channels) * 100, 2
+        ) if total_channels else 0,
+    }
+
+def compute_discovery_metrics(events):
+
+    if not events:
+        return {}
+
+    first_seen = {}
+    discovery_dates = []
+
+    for e in events:
+        channel = e["channel"]
+        if channel not in first_seen:
+            first_seen[channel] = e["timestamp"].date()
+            discovery_dates.append(e["timestamp"].date())
+
+    daily_new_channels = Counter(discovery_dates)
+
+    return {
+        "total_new_channels_discovered": len(first_seen),
+        "avg_new_channels_per_day": round(
+            len(first_seen) / len(set(discovery_dates)), 2
+        ) if discovery_dates else 0
+    }
+
+def compute_session_intensity(sessions):
+
+    if not sessions:
+        return {}
+
+    sizes = [len(s) for s in sessions]
+
+    avg_size = sum(sizes) / len(sizes)
+
+    heavy_sessions = sum(1 for s in sizes if s >= 20)
+
+    return {
+        "avg_session_size": round(avg_size, 2),
+        "sessions_over_20_events": heavy_sessions,
+        "max_session_size": max(sizes)
+    }
+
+def compute_growth_metrics(events):
+
+    if not events:
+        return {}
+
+    monthly_counts = Counter(
+        (e["timestamp"].year, e["timestamp"].month)
+        for e in events
+    )
+
+    values = list(monthly_counts.values())
+
+    if len(values) < 2:
+        return {"monthly_growth_trend": 0}
+
+    growth = (values[-1] - values[0]) / max(values[0], 1)
+
+    return {
+        "monthly_growth_trend_percent": round(growth * 100, 2)
     }
