@@ -285,14 +285,32 @@ def compute_music_metrics(events, sessions):
                 1 - (len(artists) / len(events)), 3
             ) if events else 0
         },
+
         "recency": compute_recency(events),
+
         "time_patterns": compute_time_patterns(events),
+
         "genre": {
             "artist_entropy": round(
                 compute_entropy(artists.values()), 4
             )
         },
+
         "concentration": compute_concentration(artists),
+
+        # ✅ NEW BEHAVIORAL LAYERS
+        "time_series": compute_time_series_metrics(events),
+
+        "streaks": compute_streak_metrics(events),
+
+        "loyalty": compute_loyalty_metrics(events),
+
+        "discovery": compute_discovery_metrics(events),
+
+        "session_intensity": compute_session_intensity(sessions),
+
+        "growth": compute_growth_metrics(events),
+
         "channels": {
             k: {"total_watches": v}
             for k, v in artists.items()
